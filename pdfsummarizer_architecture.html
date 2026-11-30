@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Summarizer Architecture</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #667085;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --line: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+    h1 { margin: 0 0 8px; font-size: 30px; }
+    p.sub { margin: 0 0 32px; color: var(--muted); }
+    .flow { display: grid; gap: 18px; }
+    .row { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, .06);
+    }
+    .card h2 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .arrow { text-align: center; color: var(--accent); font-size: 22px; font-weight: 700; }
+    .map { border-top: 4px solid var(--accent); }
+    .reduce { border-top: 4px solid #7c3aed; }
+    .optional { border-top: 4px solid #0f9d58; }
+    code { background: #eef2f7; padding: 1px 5px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>PDF AI Summarizer Architecture</h1>
+    <p class="sub">Streamlit UI + LangChain chains + Google Gemini, using a map/reduce summarization pipeline.</p>
+
+    <section class="flow">
+      <div class="row">
+        <div class="card">
+          <span class="tag">Input</span>
+          <h2>Upload PDF</h2>
+          <p><code>app.py</code> receives the file and reads metadata with pypdf.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Prepare</span>
+          <h2>Extract + Clean</h2>
+          <p><code>pdf_processor.py</code> extracts page text and normalizes whitespace.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Prepare</span>
+          <h2>Chunk by Tokens</h2>
+          <p>Sentence-aware chunks are capped by the sidebar token limit.</p>
+        </div>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="row map">
+        <div class="card">
+          <span class="tag">Map</span>
+          <h2>Chunk Summaries</h2>
+          <p><code>CHUNK_SUMMARY</code> + selected style produce one summary per chunk, concurrently.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Map</span>
+          <h2>Per-chunk Results</h2>
+          <p>Failures are captured per chunk so partial results are still usable.</p>
+        </div>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="row">
+        <div class="card reduce">
+          <span class="tag">Reduce</span>
+          <h2>Combine</h2>
+          <p><code>COMBINE</code> merges all successful summaries into one final answer.</p>
+        </div>
+        <div class="card reduce">
+          <span class="tag">Output</span>
+          <h2>Display + Export</h2>
+          <p>Final summary, stats, .txt report, and .csv statistics.</p>
+        </div>
+        <div class="card optional">
+          <span class="tag">Optional</span>
+          <h2>Analysis + Quotes</h2>
+          <p><code>ANALYSIS</code> and <code>QUOTES</code> add structure insight and verbatim quotes.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
